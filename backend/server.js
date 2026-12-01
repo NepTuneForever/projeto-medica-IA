@@ -3,7 +3,6 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { timingSafeEqual } from "node:crypto";
 
 import { chatWithCuida } from "./services/ollama.js";
 import { classifyQuestion } from "./services/classifier.js";
@@ -59,37 +58,10 @@ const REFUSAL_MESSAGE =
 const KNOWLEDGE_NOT_FOUND_MESSAGE =
     "Não encontrei informações aprovadas suficientes para responder sua dúvida com segurança. Recomendo confirmar essa questão com a equipe médica responsável pelo seu acompanhamento.";
 
-const API_KEY = process.env.CUIDA_API_KEY;
-
-function isCloudflareRequest(req) {
-    return typeof req.headers["cf-connecting-ip"] === "string";
-}
-
-function isAuthorized(req) {
-    const authorization = req.headers.authorization;
-
-    if (!API_KEY || typeof authorization !== "string") {
-        return false;
-    }
-
-    const [scheme, token] = authorization.split(" ", 2);
-
-    if (scheme !== "Bearer" || !token) {
-        return false;
-    }
-
-    const supplied = Buffer.from(token, "utf8");
-    const expected = Buffer.from(API_KEY, "utf8");
-
-    return (
-        supplied.length === expected.length &&
-        timingSafeEqual(supplied, expected)
-    );
-}
-
 function sendJson(res, status, data) {
     res.writeHead(status, {
-        "Content-Type": "application/json; charset=utf-8"
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store"
     });
 
     res.end(JSON.stringify(data));
@@ -106,18 +78,25 @@ function normalizeMessage(message) {
 }
 
 async function readRequestBody(req, maxSize = 10000) {
-    let body = "";
+    const chunks = [];
+    let totalSize = 0;
 
     for await (const chunk of req) {
-        body += chunk;
+        const buffer = Buffer.isBuffer(chunk)
+            ? chunk
+            : Buffer.from(chunk);
 
-        if (Buffer.byteLength(body) > maxSize) {
+        totalSize += buffer.length;
+
+        if (totalSize > maxSize) {
             throw new Error("REQUEST_TOO_LARGE");
         }
+
+        chunks.push(buffer);
     }
 
     try {
-        return JSON.parse(body);
+        return JSON.parse(Buffer.concat(chunks).toString("utf8"));
     } catch {
         throw new Error("INVALID_JSON");
     }
@@ -126,7 +105,18 @@ async function readRequestBody(req, maxSize = 10000) {
 async function handleChat(req, res) {
     try {
         const payload = await readRequestBody(req);
-        const message = payload.message;
+
+        if (
+            !payload ||
+            typeof payload !== "object" ||
+            Array.isArray(payload)
+        ) {
+            return sendJson(res, 400, {
+                error: "Corpo da requisição inválido."
+            });
+        }
+
+        const { message } = payload;
 
         if (
             typeof message !== "string" ||
@@ -157,9 +147,9 @@ async function handleChat(req, res) {
         }
 
         const classification = await classifyQuestion(message);
-        console.log(`[CLASSIFIER] ${classification.category}: ${message}`);
-
         const category = classification?.category;
+
+        console.log(`[CLASSIFIER] ${category}: ${message}`);
 
         if (category === "OUT_OF_SCOPE") {
             return sendJson(res, 200, {
@@ -189,6 +179,11 @@ async function handleChat(req, res) {
         }
 
         const retrieval = await retrieveRelevantContext(message);
+
+        console.log(
+            `[RAG] ${retrieval.found ? "FOUND" : "NOT_FOUND"}`,
+            retrieval.chunks || []
+        );
 
         if (!retrieval.found) {
             return sendJson(res, 200, {
@@ -246,12 +241,9 @@ async function handleStaticFile(pathname, res) {
         const filePath = join(FRONTEND_DIR, filename);
         const content = await readFile(filePath);
 
-        const contentType =
-            MIME_TYPES[extname(filename)] ||
-            "application/octet-stream";
-
         res.writeHead(200, {
-            "Content-Type": contentType
+            "Content-Type": MIME_TYPES[extname(filename)],
+            "Cache-Control": "no-cache"
         });
 
         res.end(content);
@@ -268,24 +260,19 @@ async function handleStaticFile(pathname, res) {
 }
 
 const server = createServer(async (req, res) => {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+    if (req.method === "OPTIONS") {
+        res.writeHead(204);
+        return res.end();
+    }
+
     const pathname = new URL(
         req.url,
         "http://localhost"
     ).pathname;
-
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-
-    if (req.method === "OPTIONS") {
-        res.writeHead(204);
-        return res.end();
-    }
-
-    if (req.method === "OPTIONS") {
-        res.writeHead(204);
-        return res.end();
-    }
 
     if (req.method === "GET" && pathname === "/api/health") {
         return sendJson(res, 200, {
