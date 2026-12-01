@@ -295,20 +295,6 @@ const server = createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && pathname === "/api/chat") {
-        if (isCloudflareRequest(req)) {
-            if (!API_KEY) {
-                return sendJson(res, 503, {
-                    error: "Autenticação do backend não configurada."
-                });
-            }
-
-            if (!isAuthorized(req)) {
-                return sendJson(res, 401, {
-                    error: "Não autorizado."
-                });
-            }
-        }
-
         return handleChat(req, res);
     }
 
