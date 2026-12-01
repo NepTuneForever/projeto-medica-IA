@@ -1,0 +1,7 @@
+DOCUMENTO DE TESTE
+
+O código fictício associado ao marcapasso de demonstração
+é CUIDA-TESTE-123.
+
+Esta informação é exclusivamente para testes técnicos
+e não representa um dispositivo médico real.

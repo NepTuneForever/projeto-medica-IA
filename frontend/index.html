@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f8f7" />
+  <meta name="description" content="Assistente informativa para dúvidas sobre marcapasso cardíaco." />
+  <title>Cuida — Assistente sobre marcapasso</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="Cuida, início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><path d="M20 34s-12-7.2-12-17.1A7.1 7.1 0 0 1 20 12a7.1 7.1 0 0 1 12 4.9C32 26.8 20 34 20 34Z" fill="currentColor" opacity=".17"/><path d="M7 20h7l3-6 5.2 12 3.2-6H33" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-copy"><strong>cuida</strong><small>orientação sobre marcapasso</small></span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="connection-pill" id="connectionPill" aria-live="polite">
+          <span class="connection-dot" id="connectionDot"></span>
+          <span id="connectionText">Verificando conexão</span>
+        </div>
+        <button class="text-size-button" id="textSizeButton" type="button" aria-label="Aumentar tamanho do texto" title="Aumentar tamanho do texto">
+          <span aria-hidden="true">A</span><span class="plus" aria-hidden="true">+</span>
+          <span class="button-label">Texto maior</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout" id="inicio">
+      <aside class="side-panel" aria-label="Informações e sugestões">
+        <section class="welcome-card">
+          <div class="welcome-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none"><path d="M24 42S7 31.8 7 17.9A10 10 0 0 1 24 11a10 10 0 0 1 17 6.9C41 31.8 24 42 24 42Z" fill="currentColor" opacity=".12"/><path d="M7 24h9l4-8 6.5 16 4.2-8H41" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <p class="eyebrow">SEU ESPAÇO DE ORIENTAÇÃO</p>
+          <h1>Informação clara, sem complicação.</h1>
+          <p class="welcome-description">Tire dúvidas gerais sobre o marcapasso cardíaco com uma linguagem simples e acolhedora.</p>
+          <div class="support-note">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2 17 5v4.6c0 4.2-2.9 6.8-7 8.2-4.1-1.4-7-4-7-8.2V5l7-2.8Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m7 10 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>As respostas devem seguir as orientações da equipe médica responsável.</span>
+          </div>
+        </section>
+
+        <section class="suggestions-section">
+          <div class="section-heading">
+            <h2>Você pode perguntar</h2>
+            <span class="heading-spark" aria-hidden="true">✳</span>
+          </div>
+          <div class="suggestion-list">
+            <button class="suggestion" type="button" data-prompt="O que é um marcapasso cardíaco?">
+              <span class="suggestion-icon mint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.8-8-11.4A4.7 4.7 0 0 1 12 6a4.7 4.7 0 0 1 8 3.6C20 16.2 12 21 12 21Z"/><path d="M4 12h5l2-3 3 6 2-3h4"/></svg></span>
+              <span><strong>Sobre o marcapasso</strong><small>Entender para que ele serve</small></span>
+              <svg class="suggestion-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+            </button>
+            <button class="suggestion" type="button" data-prompt="Quais cuidados preciso ter depois da implantação do marcapasso?">
+              <span class="suggestion-icon peach" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5.2c0 4.8-3.3 7.7-8 9.8-4.7-2.1-8-5-8-9.8V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span>
+              <span><strong>Cuidados do dia a dia</strong><small>O que merece atenção</small></span>
+              <svg class="suggestion-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+            </button>
+            <button class="suggestion" type="button" data-prompt="Posso usar micro-ondas e outros eletrodomésticos?">
+              <span class="suggestion-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6 8h11v8H6zM19 9h.01M19 12h.01M19 15h.01"/></svg></span>
+              <span><strong>Micro-ondas e aparelhos</strong><small>Dúvidas sobre eletrônicos</small></span>
+              <svg class="suggestion-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+            </button>
+            <button class="suggestion" type="button" data-prompt="Em quais situações devo procurar atendimento médico?">
+              <span class="suggestion-icon lavender" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <span><strong>Quando buscar ajuda</strong><small>Sinais que exigem atenção</small></span>
+              <svg class="suggestion-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <section class="emergency-card">
+          <div class="emergency-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg></div>
+          <div><strong>Precisa de ajuda urgente?</strong><p>Não espere uma resposta do chat em uma emergência. Ligue para o SAMU (192) ou procure atendimento imediatamente.</p></div>
+        </section>
+        <p class="side-disclaimer">Este assistente é informativo e não substitui avaliação, consulta ou orientação individual da equipe de saúde.</p>
+      </aside>
+
+      <section class="chat-panel" aria-label="Conversa com a assistente">
+        <div class="chat-heading">
+          <div class="assistant-avatar" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none"><path d="M20 34s-11-6.6-11-15.7A6.6 6.6 0 0 1 20 14a6.6 6.6 0 0 1 11 4.3C31 27.4 20 34 20 34Z" fill="currentColor" opacity=".16"/><path d="M6 21h7l3-5 5 10 3-5h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="avatar-status"></span>
+          </div>
+          <div class="chat-heading-copy">
+            <h2>Assistente Cuida</h2>
+            <p><span class="online-dot"></span> Assistente informativa</p>
+          </div>
+          <button class="clear-button" id="clearChatButton" type="button" title="Limpar conversa" aria-label="Limpar conversa">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>
+            <span>Nova conversa</span>
+          </button>
+        </div>
+
+        <div class="conversation" id="conversation" aria-live="polite" aria-relevant="additions text">
+          <div class="date-divider"><span>INÍCIO DA CONVERSA</span></div>
+          <article class="message-row assistant-row">
+            <div class="message-avatar" aria-hidden="true">C</div>
+            <div class="message-content">
+              <div class="message-meta"><strong>Cuida</strong><time>Agora</time></div>
+              <div class="message-bubble assistant-bubble">
+                <p>Olá! Eu sou a Cuida. Estou aqui para ajudar você a entender melhor o marcapasso cardíaco.</p>
+                <p>O que você gostaria de saber hoje?</p>
+                <p class="message-footnote">Vou utilizar as informações disponibilizadas pela equipe médica. Quando eu não tiver uma orientação confirmada, vou avisar.</p>
+              </div>
+              <div class="message-actions">
+                <button class="listen-button" type="button" data-speak="Olá! Eu sou a Cuida. Estou aqui para ajudar você a entender melhor o marcapasso cardíaco. O que você gostaria de saber hoje? Vou utilizar as informações disponibilizadas pela equipe médica. Quando eu não tiver uma orientação confirmada, vou avisar.">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8v4h3l4 3V5L6 8H3ZM13 7a4 4 0 0 1 0 6M15 4a8 8 0 0 1 0 12"/></svg>
+                  Ouvir resposta
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="voice-status" id="voiceStatus" role="status" aria-live="polite" hidden>
+            <span class="listening-pulse"></span>
+            <span id="voiceStatusText">Estou ouvindo. Pode falar.</span>
+            <button id="stopMicButton" type="button">Parar</button>
+          </div>
+          <form class="composer" id="chatForm">
+            <button class="mic-button" id="micButton" type="button" aria-label="Falar pergunta" title="Falar pergunta">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg>
+            </button>
+            <label class="sr-only" for="messageInput">Digite sua pergunta</label>
+            <textarea id="messageInput" rows="1" maxlength="1200" placeholder="Digite sua pergunta aqui..." autocomplete="off"></textarea>
+            <button class="send-button" id="sendButton" type="submit" aria-label="Enviar pergunta" title="Enviar pergunta">
+              <span>Enviar</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.8-7-7-3.8L21 3Z"/><path d="M10 14 21 3"/></svg>
+            </button>
+          </form>
+          <div class="composer-hints"><span><kbd>Enter</kbd> para enviar <span class="hint-separator">·</span> <kbd>Shift + Enter</kbd> para pular linha</span><span id="characterCount">0/1200</span></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Cuida <span class="footer-dot">·</span> Informação com cuidado</span>
+      <span>Não utilize o chat em situações de emergência.</span>
+    </footer>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
