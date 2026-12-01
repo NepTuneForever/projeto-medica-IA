@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { timingSafeEqual } from "node:crypto";
 
 import { chatWithCuida } from "./services/ollama.js";
 import { classifyQuestion } from "./services/classifier.js";
@@ -57,6 +58,34 @@ const REFUSAL_MESSAGE =
 
 const KNOWLEDGE_NOT_FOUND_MESSAGE =
     "Não encontrei informações aprovadas suficientes para responder sua dúvida com segurança. Recomendo confirmar essa questão com a equipe médica responsável pelo seu acompanhamento.";
+
+const API_KEY = process.env.CUIDA_API_KEY;
+
+function isCloudflareRequest(req) {
+    return typeof req.headers["cf-connecting-ip"] === "string";
+}
+
+function isAuthorized(req) {
+    const authorization = req.headers.authorization;
+
+    if (!API_KEY || typeof authorization !== "string") {
+        return false;
+    }
+
+    const [scheme, token] = authorization.split(" ", 2);
+
+    if (scheme !== "Bearer" || !token) {
+        return false;
+    }
+
+    const supplied = Buffer.from(token, "utf8");
+    const expected = Buffer.from(API_KEY, "utf8");
+
+    return (
+        supplied.length === expected.length &&
+        timingSafeEqual(supplied, expected)
+    );
+}
 
 function sendJson(res, status, data) {
     res.writeHead(status, {
@@ -244,6 +273,15 @@ const server = createServer(async (req, res) => {
         "http://localhost"
     ).pathname;
 
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+    if (req.method === "OPTIONS") {
+        res.writeHead(204);
+        return res.end();
+    }
+
     if (req.method === "GET" && pathname === "/api/health") {
         return sendJson(res, 200, {
             status: "online",
@@ -252,6 +290,20 @@ const server = createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && pathname === "/api/chat") {
+        if (isCloudflareRequest(req)) {
+            if (!API_KEY) {
+                return sendJson(res, 503, {
+                    error: "Autenticação do backend não configurada."
+                });
+            }
+
+            if (!isAuthorized(req)) {
+                return sendJson(res, 401, {
+                    error: "Não autorizado."
+                });
+            }
+        }
+
         return handleChat(req, res);
     }
 

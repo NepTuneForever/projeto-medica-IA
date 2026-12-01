@@ -1,0 +1,3 @@
+backend/.env
+backend/data/documents/
+backend/data/index/embeddings.json

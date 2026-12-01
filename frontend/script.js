@@ -1,4 +1,6 @@
-const API_ENDPOINT = "/api/chat";
+const API_BASE_URL = "https://SUA-URL.trycloudflare.com";
+
+const API_ENDPOINT = `${API_BASE_URL}/api/chat`;
 const MAX_HISTORY_MESSAGES = 12;
 
 const elements = {
